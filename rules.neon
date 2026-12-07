@@ -175,6 +175,11 @@ services:
             ruleLevel: %ptgs.ruleLevel%
 
     -
+        class: PTGS\PHPStanRules\Rules\Security\SensitiveParameterInheritanceRule
+        arguments:
+            ruleLevel: %ptgs.ruleLevel%
+
+    -
         class: PTGS\PHPStanRules\Extension\ReflectedClassConstantsExtension
         arguments:
             reflectedConstants: %ptgs.reflectedConstants%
@@ -252,4 +257,6 @@ conditionalTags:
     PTGS\PHPStanRules\Rules\Security\SensitiveParameterNameRule:
         phpstan.rules.rule: %ptgs.sensitiveParameter%
     PTGS\PHPStanRules\Rules\Security\SensitiveParameterFlowRule:
+        phpstan.rules.rule: %ptgs.sensitiveParameter%
+    PTGS\PHPStanRules\Rules\Security\SensitiveParameterInheritanceRule:
         phpstan.rules.rule: %ptgs.sensitiveParameter%

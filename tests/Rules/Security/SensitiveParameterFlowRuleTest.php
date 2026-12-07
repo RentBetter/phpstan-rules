@@ -56,6 +56,13 @@ final class SensitiveParameterFlowRuleTest extends RuleTestCase
         ]);
     }
 
+    public function testAliasedMarkersAndByReferenceParameters(): void
+    {
+        $this->analyse([self::FIXTURES . 'AliasedMarker.php'], [
+            [self::message('token', 'value', self::NS . 'AliasedMarker::unmarkedByReference()'), 16, self::TIP],
+        ]);
+    }
+
     private static function message(string $variable, string $parameter, string $callee): string
     {
         return \sprintf('Parameter $%s is marked #[\SensitiveParameter] but is passed to $%s of %s, which is not, so its value is written into stack traces there.', $variable, $parameter, $callee);

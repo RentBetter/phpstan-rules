@@ -58,6 +58,11 @@ final class SensitiveParameterNameRuleTest extends RuleTestCase
         ]);
     }
 
+    public function testAnAliasedImportMarksToo(): void
+    {
+        $this->analyse([self::FIXTURES . 'AliasedMarker.php'], []);
+    }
+
     private static function message(string $parameter, string $function): string
     {
         return \sprintf('Parameter $%s of %s is named for a secret but is not marked #[\SensitiveParameter], so its value is written into stack traces.', $parameter, $function);

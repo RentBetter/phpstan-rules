@@ -75,6 +75,7 @@ Disable it with `ptgs.readOnlyEntityHydration: false`.
 | Rule | Error ID | What it detects |
 |------|----------|----------------|
 | `SensitiveParameterNameRule` | `ptgs.sensitiveParameter` | A parameter named for a secret (`$password`, `$refreshToken`, `$apiKey`, …) that is not marked `#[\SensitiveParameter]`, so the value is written into stack traces. Closures and interface methods included; a parameter typed only as objects, int or bool, or an array of those, is skipped (see [Sensitive Parameter Names](#sensitive-parameter-names)) |
+| `SensitiveParameterInheritanceRule` | `ptgs.sensitiveParameter` | A method that implements or overrides one whose parameter is marked (an interface's, a parent's, Symfony's) without marking the same parameter: PHP does not inherit the attribute, and a trace shows the implementation's frame. Matched by position; constructors and private methods are skipped |
 | `SensitiveParameterFlowRule` | `ptgs.sensitiveParameter` | A marked parameter passed straight on, as a bare variable, to a parameter of our own code (not built in, not under `vendor/`) that is not marked. Only the direct case: a value derived from it, or a closure's own parameter, is not followed |
 
 ### Enum
