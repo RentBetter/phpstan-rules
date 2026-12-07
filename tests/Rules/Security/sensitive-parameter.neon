@@ -1,0 +1,6 @@
+# A project adding to the shipped name lists, as a consumer would in its own phpstan.neon.
+parameters:
+    ptgs:
+        sensitiveParameterNames:
+            notSecret:
+                - pageToken

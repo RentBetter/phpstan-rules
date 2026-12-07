@@ -7,6 +7,10 @@
     failOnRisky="true"
     failOnWarning="true"
 >
+    <php>
+        <!-- Each set of extra config files a rule test asks for builds its own PHPStan container -->
+        <ini name="memory_limit" value="512M"/>
+    </php>
     <testsuites>
         <testsuite name="Rules">
             <directory>tests</directory>

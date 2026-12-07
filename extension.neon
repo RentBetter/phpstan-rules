@@ -33,12 +33,17 @@ parametersSchema:
         redundantColumnType: schema(bool(), nullable())
         redundantJoinColumn: schema(bool(), nullable())
         forbiddenDependency: schema(bool(), nullable())
+        sensitiveParameter: schema(bool(), nullable())
         readOnlyEntityHydration: schema(bool(), nullable())
         ruleLevel: schema(int(), nullable())
         reflectedConstants: listOf(structure([
             name: string()
             declaredBy: schema(string(), nullable())
         ]))
+        sensitiveParameterNames: structure([
+            secret: listOf(string())
+            notSecret: listOf(string())
+        ])
         groups: arrayOf(listOf(string()))
         forbiddenDependencies: arrayOf(listOf(structure([
             group: string()
@@ -80,9 +85,38 @@ parameters:
         redundantColumnType: true
         redundantJoinColumn: true
         forbiddenDependency: true
+        sensitiveParameter: true
         # Mapped properties of a `#[ORM\Entity(readOnly: true)]` count as written by hydration.
         readOnlyEntityHydration: true
         ruleLevel: null
+        # A parameter whose name ends with one of these holds a secret (see SensitiveParameterNames).
+        # Entries here and in a project's own list are combined.
+        sensitiveParameterNames:
+            secret:
+                - password
+                - passphrase
+                - secret
+                - token
+                - jwt
+                - apiKey
+                - privateKey
+                - secretKey
+                - signingKey
+                - encryptionKey
+                - credentials
+                - cookie
+                - dsn
+                - signature
+                - codeVerifier
+                - authCode
+                - authorizationCode
+                - oneTimeCode
+                - verificationCode
+                - confirmCode
+                - invitationCode
+                - cardNumber
+                - cvc
+            notSecret: []
         groups:
             controller: ['~\\Controller\\~']
             service:    ['~\\Services?\\~', '~\\Helpers?\\~']
