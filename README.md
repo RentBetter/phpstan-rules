@@ -2,7 +2,7 @@
 
 PHPStan rules for Symfony/Doctrine projects, extracted from [RentBetter](https://rentbetter.com.au) coding conventions.
 
-PHPStan rules covering Doctrine usage, Symfony routing, architecture patterns, JSON serialization, and enum enforcement.
+PHPStan rules covering Doctrine usage, Symfony routing, architecture patterns, secrets in stack traces, JSON serialization, and enum enforcement.
 
 ## Installation
 
@@ -70,6 +70,14 @@ Disable it with `ptgs.readOnlyEntityHydration: false`.
 |------|----------|----------------|
 | `NoSnakeCaseJsonKeyRule` | `ptgs.noSnakeCaseJsonKey` | `jsonSerialize()` returning arrays with `snake_case` keys — a leading underscore (`_debug`) is an envelope marker and passes |
 
+### Security
+
+| Rule | Error ID | What it detects |
+|------|----------|----------------|
+| `SensitiveParameterNameRule` | `ptgs.sensitiveParameter` | A parameter named for a secret (`$password`, `$refreshToken`, `$apiKey`, …) that is not marked `#[\SensitiveParameter]`, so the value is written into stack traces. Closures and interface methods included; a parameter typed only as objects, int or bool, or an array of those, is skipped (see [Sensitive Parameter Names](#sensitive-parameter-names)) |
+| `SensitiveParameterInheritanceRule` | `ptgs.sensitiveParameter` | A method that implements or overrides one whose parameter is marked (an interface's, a parent's, Symfony's) without marking the same parameter: PHP does not inherit the attribute, and a trace shows the implementation's frame. Matched by position; constructors and private methods are skipped |
+| `SensitiveParameterFlowRule` | `ptgs.sensitiveParameter` | A marked parameter passed straight on, as a bare variable, to a parameter of our own code (not built in, not under `vendor/`) that is not marked. Only the direct case: a value derived from it, or a closure's own parameter, is not followed |
+
 ### Enum
 
 | Rule | Error ID | What it detects |
@@ -102,7 +110,7 @@ Each rule has a minimum level threshold:
 
 | Level | Category | Rules |
 |-------|----------|-------|
-| **5** | Architecture | `forbiddenDependency`, `noDirectFlush`, `noRequestPayloadAccess`, `noJsonDecodeInController`, `noMultipleRequestParamsInController`, `noClassLevelRoute`, `noEntityAsFormDataClass` |
+| **5** | Architecture, security | `forbiddenDependency`, `noDirectFlush`, `noRequestPayloadAccess`, `noJsonDecodeInController`, `noMultipleRequestParamsInController`, `noClassLevelRoute`, `noEntityAsFormDataClass`, `sensitiveParameter` |
 | **6** | Correctness | `noPublicCollectionReturn`, `statusColumnMustBeEnum`, `noHardcodedValueInQuery`, `entityDeferredExplicit`, `entityTablePrefix`, `redundantColumnType`, `routeRequiresMethod`, `routeMethodSignature`, `routeIdParamMustBeString`, `routeRequiresUuidRequirement`, `moneyReturnType`, `saveParameterDefault`, `useDateFormatter`, `uniqueRouteName` |
 | **8** | Convention | `noGenericId`, `actionMethodNaming`, `routeNameMatchesMethod`, `routePathCamelCase`, `routeRequiresSpecApi`, `readonlyService`, `namedArgumentForBoolean`, `noSnakeCaseJsonKey` |
 
@@ -110,6 +118,25 @@ When `ruleLevel` is `null` (the default), all rules fire — backward compatible
 
 **Note:** PHPStan's `--level` CLI flag does not update the `%level%` parameter, so
 `ruleLevel` must be set to a fixed integer, not `%level%`.
+
+### Sensitive Parameter Names
+
+`ptgs.sensitiveParameter` reads a parameter as a secret when its name ends with an entry of
+`sensitiveParameterNames.secret`, on a camelCase or snake_case word boundary and ignoring case,
+with a trailing `s` allowed: `token` matches `$token`, `$refreshToken` and `$tokens`, but not
+`$tokenType`, `$tokenHash` or `$csrfTokenId`. A name that ends with a `notSecret` entry never
+matches. Entries a project adds are combined with the shipped ones:
+
+```neon
+parameters:
+    ptgs:
+        sensitiveParameterNames:
+            secret: [licenceKey]
+            notSecret: [pageToken]   # a pagination cursor
+```
+
+A parameter that holds no secret under a name that says otherwise, and is not worth a list entry,
+takes an inline `@phpstan-ignore ptgs.sensitiveParameter (why)`.
 
 ### Namespace Groups
 

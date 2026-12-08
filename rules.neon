@@ -159,6 +159,27 @@ services:
             ruleLevel: %ptgs.ruleLevel%
 
     -
+        class: PTGS\PHPStanRules\Rules\Security\SensitiveParameterNames
+        arguments:
+            secret: %ptgs.sensitiveParameterNames.secret%
+            notSecret: %ptgs.sensitiveParameterNames.notSecret%
+
+    -
+        class: PTGS\PHPStanRules\Rules\Security\SensitiveParameterNameRule
+        arguments:
+            ruleLevel: %ptgs.ruleLevel%
+
+    -
+        class: PTGS\PHPStanRules\Rules\Security\SensitiveParameterFlowRule
+        arguments:
+            ruleLevel: %ptgs.ruleLevel%
+
+    -
+        class: PTGS\PHPStanRules\Rules\Security\SensitiveParameterInheritanceRule
+        arguments:
+            ruleLevel: %ptgs.ruleLevel%
+
+    -
         class: PTGS\PHPStanRules\Extension\ReflectedClassConstantsExtension
         arguments:
             reflectedConstants: %ptgs.reflectedConstants%
@@ -233,3 +254,9 @@ conditionalTags:
         phpstan.rules.rule: %ptgs.redundantColumnType%
     PTGS\PHPStanRules\Rules\Doctrine\RedundantJoinColumnRule:
         phpstan.rules.rule: %ptgs.redundantJoinColumn%
+    PTGS\PHPStanRules\Rules\Security\SensitiveParameterNameRule:
+        phpstan.rules.rule: %ptgs.sensitiveParameter%
+    PTGS\PHPStanRules\Rules\Security\SensitiveParameterFlowRule:
+        phpstan.rules.rule: %ptgs.sensitiveParameter%
+    PTGS\PHPStanRules\Rules\Security\SensitiveParameterInheritanceRule:
+        phpstan.rules.rule: %ptgs.sensitiveParameter%
